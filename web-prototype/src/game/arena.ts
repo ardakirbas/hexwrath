@@ -127,6 +127,10 @@ export function buildArena(
   const floorBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, -0.5, 0));
   world.createCollider(RAPIER.ColliderDesc.cuboid(halfSize + 1, 0.5, halfSize + 1).setFriction(0.9), floorBody);
 
+  // Invisible ceiling collider so nothing ever escapes upward
+  const ceilBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0, wallHeight + 0.5, 0));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(halfSize + 1, 0.5, halfSize + 1).setRestitution(0.2), ceilBody);
+
   // Center ritual floor ring (visual anchor)
   const ritualRing = new THREE.Mesh(
     new THREE.RingGeometry(3.2, 3.6, 36),

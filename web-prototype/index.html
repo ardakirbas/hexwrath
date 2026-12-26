@@ -8,6 +8,7 @@
   </head>
   <body>
     <div id="game-root"></div>
+    <div id="float-layer"></div>
 
     <!-- Subtle damage vignette & crosshair -->
     <div id="damage-flash"></div>
@@ -30,17 +31,26 @@
         <div class="eyebrow">3D · FP · ROGUELITE · AKTİF RAGDOLL</div>
         <h1>HEXWRATH</h1>
         <p class="subtitle">
-          12'li Öz Dairesi · <strong>[ÖZ] + [FORM] + [MÜHÜR]</strong><br />
-          Web 3D Vertical Slice Prototipi
+          <strong>6 Öz</strong> · <strong>6 Form</strong> · <strong>6 Mühür</strong> · 3 Düşman<br />
+          Termal Şok (Ateş↔Buz) · Tutulma (Işık↔Boşluk)
         </p>
         <div class="title-actions">
           <button id="btn-play" class="btn-primary">OYNA</button>
           <button id="btn-resume" class="btn-secondary hidden">DEVAM ET</button>
         </div>
         <div class="controls-mini">
-          <span><strong>Mobil:</strong> Sol Joystick · Sağda Sürükleyerek Nişan · Tek Tuş Blok/Atılma</span>
-          <span><strong>PC:</strong> WASD · Fare · Q / E (Eller) · Shift (Blok/Atılma) · F (Kap/At) · C (Craft)</span>
+          <span><strong>Mobil:</strong> Sol Joystick · Sağda Sürükle/Nişan · Blok/Atıl</span>
+          <span><strong>PC:</strong> WASD · Q/E (Eller) · Shift (Blok/Atıl) · F (Kap/At) · C (Craft)</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Room Reward Altar -->
+    <div id="reward-modal" class="overlay hidden">
+      <div class="reward-panel">
+        <div class="eyebrow">ODA TEMİZLENDİ</div>
+        <h2>SUNAK SEÇİMİ</h2>
+        <div id="reward-cards" class="reward-grid"></div>
       </div>
     </div>
 
@@ -79,7 +89,7 @@
 
       <div id="banner-text"></div>
 
-      <!-- Touch Look Area (right half background) -->
+      <!-- Touch Look Area -->
       <div id="look-zone"></div>
 
       <!-- Left Thumb: Joystick + Single-Button Hybrid Defense/Bash -->
@@ -94,7 +104,7 @@
         </div>
       </div>
 
-      <!-- Right Thumb: Model 1 Dual Hands (drag-to-aim supported!) -->
+      <!-- Right Thumb: Model 1 Dual Hands -->
       <div id="right-controls">
         <button id="btn-grab" class="action-btn grab-btn hidden">
           <span id="grab-label">KAP</span>
@@ -113,13 +123,13 @@
       </div>
     </div>
 
-    <!-- Craft & 12-Essence Wheel Drawer -->
+    <!-- Craft & 12-Essence Wheel Drawer (FULLY SCROLLABLE ON MOBILE!) -->
     <div id="craft-modal" class="overlay hidden">
       <div class="craft-panel">
         <div class="craft-header">
           <div>
             <h2>[ÖZ] + [FORM] + [MÜHÜR]</h2>
-            <p id="craft-status" class="craft-status">12'li Öz Dairesi · İstisna: Ateş ↔ Buz (Termal Şok)</p>
+            <p id="craft-status" class="craft-status">12'li Öz Dairesi</p>
           </div>
           <div class="craft-header-actions">
             <button id="btn-break-wheel" class="btn-curse">DAİREYİ KIR</button>
@@ -131,8 +141,8 @@
           <div class="wheel-col">
             <svg id="essence-wheel-svg" viewBox="0 0 260 260"></svg>
             <div class="wheel-legend">
-              <span><i class="leg-ok"></i> Uyumlu (Komşu)</span>
-              <span><i class="leg-exc"></i> İstisna Çifti</span>
+              <span><i class="leg-ok"></i> Komşu</span>
+              <span><i class="leg-exc"></i> İstisna</span>
               <span><i class="leg-lock"></i> Kilitli</span>
             </div>
           </div>
@@ -144,17 +154,17 @@
             </div>
 
             <div class="picker-group">
-              <label>1. ÖZ (Büyü Temeli)</label>
+              <label>1. ÖZ (6 Aktif / 12 Toplam)</label>
               <div id="essence-picker" class="chip-grid"></div>
             </div>
 
             <div class="picker-group">
-              <label>2. FORM (Fiziksel Şekil)</label>
+              <label>2. FORM (Menzilli · Melee · Totem)</label>
               <div id="form-picker" class="chip-grid"></div>
             </div>
 
             <div class="picker-group">
-              <label>3. MÜHÜR (Davranış)</label>
+              <label>3. MÜHÜR (Fizik & Davranış)</label>
               <div id="seal-picker" class="chip-grid"></div>
             </div>
           </div>

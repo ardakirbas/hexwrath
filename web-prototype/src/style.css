@@ -1,6 +1,6 @@
 :root {
   --bg: #0b0a10;
-  --panel: rgba(16, 14, 24, 0.9);
+  --panel: rgba(16, 14, 24, 0.94);
   --border: rgba(212, 184, 140, 0.28);
   --text: #ece7f2;
   --muted: #9e95ad;
@@ -16,19 +16,57 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  touch-action: none;
 }
 
 html,
-body,
-#game-root {
-  width: 100%;
-  height: 100%;
+body {
+  width: 100vw;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+#game-root {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+#float-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 8;
+}
+
+.float-num {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 16px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  animation: floatUp 0.72s ease-out forwards;
+  white-space: nowrap;
+}
+
+.float-num.big {
+  font-size: 21px;
+  letter-spacing: 0.05em;
+}
+
+@keyframes floatUp {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 44px)) scale(0.9);
+  }
 }
 
 .hidden {
@@ -75,42 +113,49 @@ body,
   opacity: 0;
 }
 
+/* Scrollable overlays! NEVER lock touch-action on modals */
 .overlay {
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
-  background: radial-gradient(circle at center, rgba(20, 14, 28, 0.55), rgba(8, 7, 12, 0.9));
+  background: radial-gradient(circle at center, rgba(20, 14, 28, 0.58), rgba(8, 7, 12, 0.92));
   backdrop-filter: blur(6px);
   z-index: 30;
-  padding: 16px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .title-box {
   max-width: 520px;
   width: 100%;
   text-align: center;
-  padding: 28px 24px;
+  padding: 22px 20px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--panel);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  margin: auto;
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.22em;
   color: var(--gold);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-weight: 700;
 }
 
 .title-box h1 {
-  font-size: clamp(38px, 8vw, 62px);
+  font-size: clamp(32px, 7vw, 58px);
   letter-spacing: 0.14em;
   line-height: 1;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   background: linear-gradient(180deg, #fff6e0, #ff7b39 68%, #9e1b32);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -118,16 +163,17 @@ body,
 
 .subtitle {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: 22px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
 }
 
 .title-actions {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
 }
 
 button {
@@ -138,42 +184,87 @@ button {
 }
 
 .btn-primary {
-  padding: 13px 32px;
+  padding: 12px 30px;
   border-radius: 10px;
   background: linear-gradient(135deg, #ff6429, #b51f33);
   font-weight: 800;
   letter-spacing: 0.12em;
-  font-size: 14px;
+  font-size: 13px;
   box-shadow: 0 8px 24px rgba(255, 100, 41, 0.35);
 }
 
 .btn-secondary {
-  padding: 12px 22px;
+  padding: 10px 18px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid var(--border);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .btn-curse {
-  padding: 10px 14px;
+  padding: 9px 12px;
   border-radius: 10px;
   background: rgba(166, 94, 255, 0.18);
   border: 1px solid rgba(166, 94, 255, 0.65);
   color: #e6ccff;
   font-weight: 700;
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .controls-mini {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 10px;
   color: #b7aebf;
   opacity: 0.85;
+}
+
+/* Reward Altar */
+.reward-panel {
+  width: min(700px, 100%);
+  text-align: center;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  margin: auto;
+}
+
+.reward-panel h2 {
+  font-size: 20px;
+  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+}
+
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.reward-card {
+  padding: 16px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.reward-card strong {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.reward-card span {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 /* HUD */
@@ -186,33 +277,33 @@ button {
 
 .hud-top {
   position: absolute;
-  top: max(10px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
+  top: max(8px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
 }
 
 .hp-panel {
-  width: 170px;
-  background: rgba(12, 10, 18, 0.72);
+  width: clamp(120px, 24vw, 175px);
+  background: rgba(12, 10, 18, 0.78);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 7px 10px;
+  padding: 6px 9px;
 }
 
 .hp-label {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10px;
   margin-bottom: 4px;
 }
 
 .hp-track {
-  height: 7px;
+  height: 6px;
   background: rgba(255, 255, 255, 0.12);
   border-radius: 99px;
   overflow: hidden;
@@ -226,16 +317,17 @@ button {
 }
 
 .stage-pill {
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: 99px;
-  background: rgba(12, 10, 18, 0.72);
+  background: rgba(12, 10, 18, 0.78);
   border: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
+  white-space: nowrap;
 }
 
 .stage-pill .dot {
@@ -244,69 +336,73 @@ button {
 
 .craft-toggle {
   pointer-events: auto;
-  padding: 9px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(20, 16, 30, 0.85);
-  border: 1px solid rgba(255, 217, 125, 0.55);
+  background: rgba(20, 16, 30, 0.88);
+  border: 1px solid rgba(255, 217, 125, 0.6);
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .craft-toggle small {
   opacity: 0.65;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #banner-text {
   position: absolute;
-  top: 20%;
+  top: 16%;
   left: 50%;
   transform: translateX(-50%);
-  font-size: clamp(18px, 3vw, 28px);
+  font-size: clamp(16px, 2.8vw, 26px);
   font-weight: 900;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: var(--gold);
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 0 22px rgba(255, 100, 41, 0.55);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 100, 41, 0.55);
   text-align: center;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 #look-zone {
   position: absolute;
-  top: 60px;
+  top: 52px;
   bottom: 0;
   right: 0;
   width: 56%;
   pointer-events: auto;
+  touch-action: none;
 }
 
 #left-controls {
   position: absolute;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   pointer-events: auto;
+  user-select: none;
 }
 
 #joystick-base {
-  width: 112px;
-  height: 112px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
   border: 2px solid rgba(212, 184, 140, 0.35);
   position: relative;
+  touch-action: none;
 }
 
 #joystick-knob {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, rgba(255, 217, 125, 0.65), rgba(115, 86, 54, 0.85));
   border: 2px solid rgba(255, 232, 194, 0.65);
@@ -318,26 +414,28 @@ button {
 
 #right-controls {
   position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 10px;
   pointer-events: auto;
+  user-select: none;
 }
 
 .action-btn {
   position: relative;
   overflow: hidden;
   border-radius: 50%;
-  background: rgba(16, 14, 24, 0.78);
+  background: rgba(16, 14, 24, 0.82);
   border: 2px solid var(--border);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 6px;
+  padding: 5px;
+  touch-action: none;
 }
 
 .action-btn small {
@@ -347,43 +445,43 @@ button {
 }
 
 .defense-btn {
-  width: 68px;
-  height: 68px;
-  font-size: 11px;
+  width: 64px;
+  height: 64px;
+  font-size: 10px;
   font-weight: 800;
-  border-color: rgba(255, 217, 125, 0.6);
+  border-color: rgba(255, 217, 125, 0.62);
 }
 
 .defense-btn.blocking {
-  background: rgba(255, 217, 125, 0.25);
+  background: rgba(255, 217, 125, 0.28);
   box-shadow: 0 0 18px rgba(255, 217, 125, 0.45);
 }
 
 .cast-btn {
-  width: 82px;
-  height: 82px;
-  font-size: 12px;
+  width: 78px;
+  height: 78px;
+  font-size: 11px;
 }
 
 .left-hand-btn {
   border-color: var(--frost);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .right-hand-btn {
-  width: 92px;
-  height: 92px;
+  width: 86px;
+  height: 86px;
   border-color: var(--accent);
 }
 
 .grab-btn {
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   font-size: 10px;
   font-weight: 800;
   border-color: var(--void);
-  background: rgba(111, 34, 217, 0.3);
-  margin-bottom: 62px;
+  background: rgba(111, 34, 217, 0.34);
+  margin-bottom: 58px;
 }
 
 .cd-overlay {
@@ -396,47 +494,52 @@ button {
   pointer-events: none;
 }
 
-/* Craft Modal */
+/* Craft Modal — Scrollable & compact on mobile landscape */
 .craft-panel {
   width: min(860px, 100%);
-  max-height: 92vh;
+  max-height: calc(100dvh - 20px);
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(14, 12, 22, 0.96);
-  padding: 16px;
+  background: rgba(14, 12, 22, 0.97);
+  padding: 14px;
+  margin: auto;
 }
 
 .craft-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 10px;
+  padding-bottom: 8px;
 }
 
 .craft-header h2 {
-  font-size: 16px;
+  font-size: 14px;
   letter-spacing: 0.08em;
 }
 
 .craft-status {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--gold);
   margin-top: 2px;
 }
 
 .craft-header-actions {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .craft-body {
   display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 16px;
+  grid-template-columns: 220px 1fr;
+  gap: 14px;
   align-items: start;
 }
 
@@ -447,18 +550,18 @@ button {
 }
 
 #essence-wheel-svg {
-  width: 248px;
-  height: 248px;
+  width: 210px;
+  height: 210px;
 }
 
 .wheel-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
   font-size: 10px;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .wheel-legend i {
@@ -472,11 +575,9 @@ button {
 .leg-ok {
   background: #5ef2ff;
 }
-
 .leg-exc {
   background: #ff6429;
 }
-
 .leg-lock {
   background: #3a3446;
 }
@@ -484,57 +585,57 @@ button {
 .hand-tabs {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .hand-tab {
   flex: 1;
-  padding: 9px;
+  padding: 8px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-weight: 800;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }
 
 .hand-tab.active {
-  background: rgba(255, 100, 41, 0.22);
+  background: rgba(255, 100, 41, 0.24);
   border-color: var(--accent);
 }
 
 .picker-group {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .picker-group label {
   display: block;
   font-size: 10px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--muted);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   font-weight: 700;
 }
 
 .chip-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
 }
 
 .chip {
-  padding: 8px 8px;
+  padding: 7px 6px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
 
 .chip.selected {
   border-color: var(--gold);
-  background: rgba(255, 217, 125, 0.18);
+  background: rgba(255, 217, 125, 0.2);
   box-shadow: 0 0 12px rgba(255, 217, 125, 0.25);
 }
 
@@ -571,8 +672,57 @@ button {
   margin-bottom: 10px;
 }
 
-@media (max-width: 720px) {
+/* Short mobile landscape optimizations */
+@media (max-height: 460px) {
+  .title-box {
+    padding: 14px 16px;
+  }
+  .title-box h1 {
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .title-actions {
+    margin-bottom: 8px;
+  }
+  #joystick-base {
+    width: 88px;
+    height: 88px;
+  }
+  #joystick-knob {
+    width: 38px;
+    height: 38px;
+  }
+  .defense-btn {
+    width: 56px;
+    height: 56px;
+  }
+  .cast-btn {
+    width: 68px;
+    height: 68px;
+  }
+  .right-hand-btn {
+    width: 76px;
+    height: 76px;
+  }
   .craft-body {
+    grid-template-columns: 175px 1fr;
+    gap: 10px;
+  }
+  #essence-wheel-svg {
+    width: 170px;
+    height: 170px;
+  }
+}
+
+@media (max-width: 600px) {
+  .craft-body {
+    grid-template-columns: 1fr;
+  }
+  .reward-grid {
     grid-template-columns: 1fr;
   }
 }

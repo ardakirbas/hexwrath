@@ -12,9 +12,21 @@ export type EssenceId =
   | 'frost'
   | 'time';
 
-export type SpellFormId = 'heavyOrb' | 'thinSpear' | 'shockwave' | 'heavyFist';
+export type SpellFormId =
+  | 'heavyOrb'
+  | 'thinSpear'
+  | 'shockwave'
+  | 'heavyFist'
+  | 'cleaveScythe'
+  | 'totem';
 
-export type SpellSealId = 'heavyMass' | 'gravityPull' | 'ricochet' | 'echoDelay';
+export type SpellSealId =
+  | 'heavyMass'
+  | 'gravityPull'
+  | 'ricochet'
+  | 'echoDelay'
+  | 'split'
+  | 'linkChain';
 
 export type ExceptionReactionId =
   | 'none'
@@ -40,10 +52,10 @@ export interface SpellFormDef {
   id: SpellFormId;
   nameTr: string;
   shortTr: string;
-  kind: 'ranged' | 'melee' | 'area';
+  kind: 'ranged' | 'melee' | 'area' | 'summon';
   cooldown: number;
   baseDamage: number;
-  baseForce: number;
+  baseForce: number; // desired knockback speed in m/s (mass-independent!)
 }
 
 export interface SpellSealDef {
@@ -65,6 +77,8 @@ export interface RunSaveData {
   hp: number;
   maxHp: number;
   kills: number;
+  damageMult: number;
+  forceMult: number;
   wheelBroken: boolean;
   leftHand: CraftedSpell;
   rightHand: CraftedSpell;
@@ -73,10 +87,10 @@ export interface RunSaveData {
 
 /** 12'li Büyük Öz Dairesi (saat kadranı sırası 0..11 — EssenceWheel.cs ile birebir aynı). */
 export const ESSENCES: EssenceDef[] = [
-  { id: 'light', index: 0, hour: '12:00', nameTr: 'Işık', color: '#ffd97d', emissive: 0xffc84a, glow: 0xffe8a3, verticalSlice: false },
+  { id: 'light', index: 0, hour: '12:00', nameTr: 'Işık', color: '#ffd97d', emissive: 0xffc84a, glow: 0xffe8a3, verticalSlice: true },
   { id: 'fire', index: 1, hour: '01:00', nameTr: 'Ateş', color: '#ff6429', emissive: 0xff4500, glow: 0xff9b38, verticalSlice: true },
-  { id: 'stone', index: 2, hour: '02:00', nameTr: 'Kaya', color: '#c48f5a', emissive: 0x9c6734, glow: 0xdcb482, verticalSlice: false },
-  { id: 'lightning', index: 3, hour: '03:00', nameTr: 'Yıldırım', color: '#78d5ff', emissive: 0x2fb3ff, glow: 0xb7ebff, verticalSlice: false },
+  { id: 'stone', index: 2, hour: '02:00', nameTr: 'Kaya', color: '#c48f5a', emissive: 0x9c6734, glow: 0xdcb482, verticalSlice: true },
+  { id: 'lightning', index: 3, hour: '03:00', nameTr: 'Yıldırım', color: '#78d5ff', emissive: 0x2fb3ff, glow: 0xb7ebff, verticalSlice: true },
   { id: 'wind', index: 4, hour: '04:00', nameTr: 'Rüzgar', color: '#a8f0c6', emissive: 0x4fd18e, glow: 0xc9fae0, verticalSlice: false },
   { id: 'water', index: 5, hour: '05:00', nameTr: 'Su', color: '#3b9eff', emissive: 0x1669d9, glow: 0x7cbfff, verticalSlice: false },
   { id: 'blood', index: 6, hour: '06:00', nameTr: 'Kan', color: '#d92638', emissive: 0x9e0c1d, glow: 0xff5465, verticalSlice: false },
@@ -91,13 +105,16 @@ export const ESSENCE_MAP: Record<EssenceId, EssenceDef> = Object.fromEntries(
   ESSENCES.map((e) => [e.id, e])
 ) as Record<EssenceId, EssenceDef>;
 
-export const VERTICAL_SLICE_ESSENCES: EssenceId[] = ['fire', 'frost', 'void'];
+/** Genişletilmiş Vertical Slice: 6 oynanabilir Öz (2 tam İstisna çifti: Ateş↔Buz ve Işık↔Boşluk!) */
+export const VERTICAL_SLICE_ESSENCES: EssenceId[] = ['light', 'fire', 'stone', 'lightning', 'void', 'frost'];
 
 export const SPELL_FORMS: SpellFormDef[] = [
-  { id: 'heavyOrb', nameTr: 'Ağır Gülle', shortTr: 'Gülle', kind: 'ranged', cooldown: 0.62, baseDamage: 34, baseForce: 28 },
-  { id: 'thinSpear', nameTr: 'İnce Mızrak', shortTr: 'Mızrak', kind: 'ranged', cooldown: 0.45, baseDamage: 22, baseForce: 15 },
-  { id: 'shockwave', nameTr: 'Şok Dalgası', shortTr: 'Dalga', kind: 'area', cooldown: 0.85, baseDamage: 20, baseForce: 34 },
-  { id: 'heavyFist', nameTr: 'Ağır Yumruk', shortTr: 'Melee', kind: 'melee', cooldown: 0.36, baseDamage: 40, baseForce: 38 },
+  { id: 'heavyOrb', nameTr: 'Ağır Gülle', shortTr: 'Gülle', kind: 'ranged', cooldown: 0.56, baseDamage: 34, baseForce: 13.5 },
+  { id: 'thinSpear', nameTr: 'İnce Mızrak', shortTr: 'Mızrak', kind: 'ranged', cooldown: 0.36, baseDamage: 22, baseForce: 8.5 },
+  { id: 'shockwave', nameTr: 'Şok Dalgası', shortTr: 'Dalga', kind: 'area', cooldown: 0.82, baseDamage: 22, baseForce: 15.5 },
+  { id: 'heavyFist', nameTr: 'Ağır Yumruk', shortTr: 'Yumruk', kind: 'melee', cooldown: 0.34, baseDamage: 42, baseForce: 16.5 },
+  { id: 'cleaveScythe', nameTr: 'Ruh Tırpanı', shortTr: 'Tırpan', kind: 'melee', cooldown: 0.48, baseDamage: 36, baseForce: 13.0 },
+  { id: 'totem', nameTr: 'Rün Totemi', shortTr: 'Totem', kind: 'summon', cooldown: 1.45, baseDamage: 16, baseForce: 9.0 },
 ];
 
 export const SPELL_FORM_MAP: Record<SpellFormId, SpellFormDef> = Object.fromEntries(
@@ -105,10 +122,12 @@ export const SPELL_FORM_MAP: Record<SpellFormId, SpellFormDef> = Object.fromEntr
 ) as Record<SpellFormId, SpellFormDef>;
 
 export const SPELL_SEALS: SpellSealDef[] = [
-  { id: 'heavyMass', nameTr: 'Ağır Kütle', shortTr: 'Savurma' },
-  { id: 'gravityPull', nameTr: 'Çekim', shortTr: 'Mıknatıs' },
+  { id: 'heavyMass', nameTr: 'Ağır Kütle', shortTr: 'Kütle' },
+  { id: 'gravityPull', nameTr: 'Çekim', shortTr: 'Çekim' },
   { id: 'ricochet', nameTr: 'Sekme', shortTr: 'Sekme' },
   { id: 'echoDelay', nameTr: 'Gecikme', shortTr: 'Yankı' },
+  { id: 'split', nameTr: 'Bölünme', shortTr: '3x' },
+  { id: 'linkChain', nameTr: 'Zincirleme', shortTr: 'Zincir' },
 ];
 
 export const SPELL_SEAL_MAP: Record<SpellSealId, SpellSealDef> = Object.fromEntries(
@@ -156,7 +175,7 @@ export function canPairEssences(a: EssenceId, b: EssenceId, wheelBroken = false)
   return getExceptionPair(a, b) !== null;
 }
 
-export const SAVE_KEY = 'hexwrath_run_save_v1';
+export const SAVE_KEY = 'hexwrath_run_save_v2';
 
 export function createDefaultSave(): RunSaveData {
   return {
@@ -166,6 +185,8 @@ export function createDefaultSave(): RunSaveData {
     hp: 100,
     maxHp: 100,
     kills: 0,
+    damageMult: 1,
+    forceMult: 1,
     wheelBroken: false,
     leftHand: { essence: 'frost', form: 'thinSpear', seal: 'gravityPull' },
     rightHand: { essence: 'fire', form: 'heavyOrb', seal: 'heavyMass' },
@@ -179,7 +200,10 @@ export function loadRunSave(): RunSaveData | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as RunSaveData;
     if (!parsed || !parsed.leftHand || !parsed.rightHand) return null;
-    return parsed;
+    return {
+      ...createDefaultSave(),
+      ...parsed,
+    };
   } catch {
     return null;
   }
