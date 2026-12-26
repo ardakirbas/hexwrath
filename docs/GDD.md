@@ -1,4 +1,4 @@
-# Oyun Tasarım Dokümanı (GDD) — Çalışma Başlığı: *Mühür Kıran*
+# Oyun Tasarım Dokümanı (GDD) — *Hexwrath*
 
 > **Durum:** Planlama / Konsept Kilitlendi (Kodlama başlamadı)  
 > **Platform:** Mobil (Android / iOS) — **Yatay (Landscape)**  

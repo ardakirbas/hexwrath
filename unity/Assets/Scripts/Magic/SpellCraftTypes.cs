@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace MuhurKiran.Magic
+namespace Hexwrath.Magic
 {
     /// <summary>
     /// 12'li Büyük Öz Dairesi (saat kadranı sırasıyla 0..11).

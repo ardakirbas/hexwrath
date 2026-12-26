@@ -1,4 +1,4 @@
-# Mühür Kıran
+# Hexwrath
 
 3D, First-Person, Klasik Roguelite, **Aktif Ragdoll** mobil oyun projesi.
 

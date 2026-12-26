@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using MuhurKiran.Magic;
+using Hexwrath.Magic;
 
-namespace MuhurKiran.Core
+namespace Hexwrath.Core
 {
     /// <summary>
     /// Oda-bazlı otomatik kayıt (Suspend & Resume) veri modeli.

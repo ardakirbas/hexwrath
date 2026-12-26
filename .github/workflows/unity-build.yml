@@ -32,11 +32,11 @@ jobs:
           unityVersion: 2022.3.50f1
           targetPlatform: Android
           androidAppBundle: false
-          buildName: MuhurKiran
+          buildName: Hexwrath
           buildsPath: builds
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MuhurKiran-Android-APK
+          name: Hexwrath-Android-APK
           path: builds/Android/*.apk

@@ -1,6 +1,6 @@
 using System;
 
-namespace MuhurKiran.Magic
+namespace Hexwrath.Magic
 {
     /// <summary>
     /// 12'li Büyük Öz Dairesi uyum ve 6 simetrik istisna çifti doğrulama motoru.
